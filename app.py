@@ -486,66 +486,69 @@ TEMPLATES["base.html"] = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14213D">
+<meta name="theme-color" content="#0B0B0D">
 <title>{% block title %}Digging Deep{% endblock %}</title>
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ css_ver }}">
 </head>
 <body>
-<div class="glory" aria-hidden="true"></div>
-<div class="sparks" aria-hidden="true"></div>
-<div class="sunburst" aria-hidden="true">
-  <div class="ray ray-1"></div>
-  <div class="ray ray-2"></div>
-  <div class="ray ray-3"></div>
-  <div class="ray ray-4"></div>
-  <div class="ray ray-5"></div>
-  <div class="ray ray-6"></div>
-  <div class="ray ray-7"></div>
-  <div class="ray ray-8"></div>
-  <div class="ray ray-9"></div>
-  <div class="ray ray-10"></div>
-  <div class="ray ray-11"></div>
-  <div class="ray ray-12"></div>
-  <div class="ray ray-13"></div>
-  <div class="ray ray-14"></div>
-  <div class="ray ray-15"></div>
-  <div class="ray ray-16"></div>
-  <div class="ray ray-17"></div>
-  <div class="ray ray-18"></div>
-  <div class="ray ray-19"></div>
-  <div class="ray ray-20"></div>
-</div>
-<div class="strata" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to main content</a>
+<canvas class="cosmos" aria-hidden="true"></canvas>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brandset" href="{{ url_for('submit') }}"><img class="logo" src="{{ url_for('static', filename='rccg.png') }}" alt="RCCG logo" width="44" height="44"><img class="logo" src="{{ url_for('static', filename='r38ta.png') }}" alt="RCCG Region 38 Teens Affairs logo" width="48" height="48"><span class="brand">Region 38 Teens ERDD</span></a>
-    <nav aria-label="Main">
+    <a class="brandset" href="{{ url_for('submit') }}">
+      <span class="logo-pair">
+        <span class="logo-frame"><img class="logo" src="{{ url_for('static', filename='rccg.png') }}" alt="RCCG logo" width="38" height="38"></span>
+        <span class="logo-frame"><img class="logo" src="{{ url_for('static', filename='r38ta.png') }}" alt="RCCG Region 38 Teens Affairs logo" width="38" height="38"></span>
+      </span>
+      <span class="brand-text">
+        <span class="brand">Region 38 Teens</span>
+        <span class="brand-sub">ERDD &middot; Digging Deep</span>
+      </span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Toggle navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+    </button>
+    <div class="nav-wrap" id="nav-drawer">
+      <nav class="main-nav" aria-label="Main">
+        {% if is_admin %}
+          <a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Questions{% if unseen %} <span class="count">{{ unseen }}</span>{% endif %}</a>
+          <a href="{{ url_for('sessions') }}" {% if request.endpoint == 'sessions' %}aria-current="page"{% endif %}>Sessions</a>
+          <a href="{{ url_for('archive') }}" {% if request.endpoint == 'archive' %}aria-current="page"{% endif %}>Answers</a>
+          <form method="post" action="{{ url_for('logout') }}" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="link" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('submit') }}" {% if request.endpoint == 'submit' %}aria-current="page"{% endif %}>Ask</a>
+          <a href="{{ url_for('archive') }}" {% if request.endpoint == 'archive' %}aria-current="page"{% endif %}>Answers</a>
+        {% endif %}
+      </nav>
       {% if is_admin %}
-        <a href="{{ url_for('dashboard') }}">Questions{% if unseen %} <span class="count">{{ unseen }}</span>{% endif %}</a>
-        <a href="{{ url_for('sessions') }}">Sessions</a>
-        <a href="{{ url_for('archive') }}">Answers</a>
-        <form method="post" action="{{ url_for('logout') }}" class="inline">
-          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <button class="link" type="submit">Log out</button>
-        </form>
+        <a class="nav-cta" href="{{ url_for('submit') }}">Public Ask <span class="arr" aria-hidden="true">&#8599;</span></a>
+      {% elif request.endpoint == 'submit' %}
+        <a class="nav-cta" href="{{ url_for('archive') }}">Answers Library <span class="arr" aria-hidden="true">&#8599;</span></a>
       {% else %}
-        <a href="{{ url_for('submit') }}">Ask</a>
-        <a href="{{ url_for('archive') }}">Answers</a>
+        <a class="nav-cta" href="{{ url_for('submit') }}">Ask a Question <span class="arr" aria-hidden="true">&#8599;</span></a>
       {% endif %}
-    </nav>
+    </div>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   {% with msgs = get_flashed_messages(with_categories=true) %}
     {% for kind, m in msgs %}<p class="flash {{ kind }}" role="status">{{ m }}</p>{% endfor %}
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer class="wrap foot"><p>&copy; {{ year }} RCCG Region 38 Teens ERDD. All rights reserved.</p><p>RCCG Region 38 Teens ERDD: going beyond the surface of God's Word.</p></footer>
+<footer class="wrap foot">
+  <div class="foot-in">
+    <p>&copy; {{ year }} RCCG Region 38 Teens ERDD. All rights reserved.</p>
+    <p class="foot-tagline">Going beyond the surface of God's Word.</p>
+  </div>
+</footer>
 <script>
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-copy]');
@@ -553,7 +556,7 @@ document.addEventListener('click', function (e) {
   var el = document.querySelector(b.getAttribute('data-copy'));
   var t = el.value !== undefined ? el.value : el.textContent;
   var label = b.textContent;
-  function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = label; }, 1500); }
+  function done() { b.textContent = 'Copied \u2713'; setTimeout(function () { b.textContent = label; }, 1600); }
   function fallback() {
     if (el.select) { el.select(); el.setSelectionRange(0, 99999); }
     try { document.execCommand('copy'); done(); } catch (x) {}
@@ -562,31 +565,83 @@ document.addEventListener('click', function (e) {
     navigator.clipboard.writeText(t).then(done, fallback);
   } else { fallback(); }
 });
-</script>
-<script>
-(function(){
-  if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  var c = document.querySelector('.sparks');
-  if (!c) return;
-  var ctx = c.getContext('2d'), w, h, pts = [];
-  function resize(){ w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
-  window.addEventListener('resize', resize); resize();
-  for (var i = 0; i < 40; i++) {
-    pts.push({x:Math.random()*w, y:Math.random()*h, r:Math.random()*2+1, s:Math.random()*0.5+0.1, a:Math.random()});
+
+(function () {
+  var btn = document.querySelector('.menu-btn');
+  var drawer = document.getElementById('nav-drawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', function () {
+      var open = drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (drawer.classList.contains('open') && !e.target.closest('.top')) {
+        drawer.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    ctx.fillStyle = '#C9A227';
+})();
+
+(function () {
+  var c = document.querySelector('.cosmos');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var w = 0, h = 0, pts = [];
+  function init() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    c.width = w * dpr;
+    c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.min(150, Math.floor((w * h) / 11000));
+    pts = [];
+    for (var i = 0; i < count; i++) {
+      pts.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() < 0.85 ? 1 : 1.6,
+        a: 0.12 + Math.random() * 0.45,
+        vy: 0.04 + Math.random() * 0.08,
+        accent: Math.random() < 0.08
+      });
+    }
+  }
+  function render() {
+    ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < pts.length; i++) {
       var p = pts[i];
-      p.a += p.s;
-      var alpha = (Math.sin(p.a) + 1) / 2;
-      ctx.globalAlpha = 0.3 + 0.5 * alpha;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      if (!reduce) {
+        p.y -= p.vy;
+        if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; }
+      }
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.accent ? '#FF5D3A' : '#E8E6DF';
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.r, p.r);
     }
-    requestAnimationFrame(draw);
+    if (!reduce) requestAnimationFrame(render);
   }
-  draw();
+  window.addEventListener('resize', function () { init(); if (reduce) render(); });
+  init();
+  render();
+})();
+
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var lens = document.querySelector('[data-lens]');
+  var stage = document.querySelector('.hero-visual');
+  if (!lens || !stage) return;
+  stage.addEventListener('mousemove', function (e) {
+    var r = stage.getBoundingClientRect();
+    var dx = ((e.clientX - r.left) / r.width - 0.5) * 22;
+    var dy = ((e.clientY - r.top) / r.height - 0.5) * 22;
+    lens.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+  });
+  stage.addEventListener('mouseleave', function () {
+    lens.style.transform = 'translate3d(0,0,0)';
+  });
 })();
 </script>
 </body>
@@ -595,35 +650,114 @@ document.addEventListener('click', function (e) {
 TEMPLATES["error.html"] = """{% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="studio-card narrow">
+  <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Notice</p>
   <h1>{{ title }}</h1>
   <p class="lead">{{ message }}</p>
-  <p><a class="btn" href="{{ url_for('submit') }}">Go to the question page</a></p>
+  <div class="btns">
+    <a class="btn primary" href="{{ url_for('submit') }}">Go to the question page <span class="arr" aria-hidden="true">&#8599;</span></a>
+  </div>
 </section>
 {% endblock %}"""
 
 TEMPLATES["submit.html"] = """{% extends "base.html" %}
 {% block title %}Ask a question | Digging Deep{% endblock %}
 {% block content %}
-<section class="narrow">
-  <h1>Got a question about God's Word?</h1>
-  <p class="lead">Send it here instead of the WhatsApp group. It goes to the coordinator, who researches it. The answer is shared with everyone and kept in the answers library.</p>
-  {% if current %}<p class="session">Your question goes to <strong>{{ current.title }}</strong>.</p>{% endif %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>RCCG Region 38 Teens &middot; Digging Deep</p>
+    <h1 class="hero-title">Got a question<span class="serif-italic">about God's Word?</span></h1>
+    <p class="lead">Send it here instead of the WhatsApp group. It goes privately to the coordinator, who researches it against Scripture and shares the answer with everyone.</p>
+    {% if current %}<p class="session-pill">Current session: <strong>{{ current.title }}</strong></p>{% endif %}
+    <div class="hero-actions">
+      <a class="btn primary" href="#ask-form">Ask a question <span class="arr" aria-hidden="true">&#8599;</span></a>
+      <a class="btn light" href="{{ url_for('archive') }}">Browse answers <span class="arr" aria-hidden="true">&#8599;</span></a>
+    </div>
+    <a class="hero-sublink" href="#how-it-works"><span>How Digging Deep works</span><span class="play-badge" aria-hidden="true">&#9656;</span></a>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="lens-stage">
+      <svg class="strata-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="strataGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF5D3A" stop-opacity="0.22"/>
+            <stop offset="65%" stop-color="#E2A84B" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="185" fill="url(#strataGlow)"/>
+        <circle cx="200" cy="200" r="176" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 6"/>
+        <circle cx="200" cy="200" r="144" stroke="rgba(255,255,255,0.12)" stroke-dasharray="1 5"/>
+        <circle cx="200" cy="200" r="112" stroke="rgba(255,93,58,0.28)" stroke-dasharray="3 5"/>
+        <circle cx="200" cy="200" r="78" stroke="rgba(255,255,255,0.16)"/>
+        <line x1="200" y1="12" x2="200" y2="388" stroke="rgba(255,255,255,0.07)"/>
+        <line x1="12" y1="200" x2="388" y2="200" stroke="rgba(255,255,255,0.07)"/>
+        <path d="M56 146C106 122 152 114 200 114C248 114 294 122 344 146" stroke="rgba(245,244,240,0.22)" stroke-dasharray="2 4"/>
+        <path d="M40 200C98 180 148 172 200 172C252 172 302 180 360 200" stroke="rgba(255,93,58,0.35)" stroke-dasharray="2 4"/>
+        <path d="M56 254C106 278 152 286 200 286C248 286 294 278 344 254" stroke="rgba(245,244,240,0.22)" stroke-dasharray="2 4"/>
+        <circle cx="200" cy="24" r="3" fill="#FF5D3A"/>
+        <circle cx="376" cy="200" r="2.5" fill="#E2A84B"/>
+        <circle cx="200" cy="376" r="2.5" fill="#F5F4F0" fill-opacity="0.5"/>
+        <circle cx="24" cy="200" r="2.5" fill="#F5F4F0" fill-opacity="0.5"/>
+      </svg>
+      <div class="lens-reticle" data-lens>
+        <div class="lens-inner">
+          <span class="lens-kicker">Beyond the surface</span>
+          <span class="lens-title">Digging Deep</span>
+          <span class="lens-ref">2 Timothy 2:15</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="arch-section" aria-label="How Digging Deep works">
+  <div class="arch-head">
+    <span class="arch-label">How it works</span>
+    <span class="arch-caption">Honest questions, careful Scripture study, shared clarity.</span>
+  </div>
+  <div class="arch-grid">
+    <div class="arch-cell">
+      <span class="arch-num">01</span>
+      <h3>Ask freely or anonymously</h3>
+      <p>Submit any question from Bible study without feeling shy in the WhatsApp chat. Your name stays private if you prefer.</p>
+    </div>
+    <div class="arch-cell">
+      <span class="arch-num">02</span>
+      <h3>Researched in Scripture</h3>
+      <p>The coordinator receives your question, studies it carefully against the Bible, and prepares a clear response.</p>
+    </div>
+    <div class="arch-cell">
+      <span class="arch-num">03</span>
+      <h3>Shared &amp; preserved</h3>
+      <p>Answers are posted to the teens WhatsApp group and added to the searchable answers library for everyone.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ask-form" class="studio-card narrow">
+  <div class="card-top">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Submit a question</p>
+      <h2 style="margin:0;">Write your <span class="serif-italic">question</span></h2>
+    </div>
+    <span class="card-index" aria-hidden="true">01</span>
+  </div>
   {% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" class="stack" autocomplete="off">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-    <label for="body">Your question</label>
+    <label for="body">Your question <span class="opt" id="body-count">0 / 2000</span></label>
     <textarea id="body" name="body" rows="6" maxlength="2000" required placeholder="Write it however it comes to you. Long questions are fine.">{{ form.body }}</textarea>
     <label for="refs">Bible references <span class="opt">optional</span></label>
     <input id="refs" name="bible_refs" maxlength="300" value="{{ form.bible_refs }}" placeholder="For example: Romans 8:1, John 3:16">
     <label class="check"><input type="checkbox" id="anon" name="anonymous" value="1" {% if form.anonymous %}checked{% endif %}> Ask anonymously</label>
     <div id="namebox">
       <label for="name">Your name <span class="opt">optional</span></label>
-      <input id="name" name="name" maxlength="80" value="{{ form.name }}">
+      <input id="name" name="name" maxlength="80" value="{{ form.name }}" placeholder="Enter your name">
       <p class="hint">Only the coordinator sees your name. It is never posted in the group.</p>
     </div>
-    <button class="btn primary" type="submit">Send question</button>
+    <button class="btn primary" type="submit">Send question <span class="arr" aria-hidden="true">&#8599;</span></button>
   </form>
 </section>
 <script>
@@ -631,6 +765,19 @@ TEMPLATES["submit.html"] = """{% extends "base.html" %}
   var a = document.getElementById('anon'), b = document.getElementById('namebox');
   function s() { b.hidden = a.checked; }
   a.addEventListener('change', s); s();
+
+  var body = document.getElementById('body'), cnt = document.getElementById('body-count');
+  if (body && cnt) {
+    function upd() { cnt.textContent = body.value.length + ' / 2000'; }
+    body.addEventListener('input', upd); upd();
+  }
+
+  var cta = document.querySelector('a[href="#ask-form"]');
+  if (cta && body) {
+    cta.addEventListener('click', function () {
+      setTimeout(function () { body.focus({ preventScroll: true }); }, 350);
+    });
+  }
 })();
 </script>
 {% endblock %}"""
@@ -638,12 +785,18 @@ TEMPLATES["submit.html"] = """{% extends "base.html" %}
 TEMPLATES["thanks.html"] = """{% extends "base.html" %}
 {% block title %}Question received | Digging Deep{% endblock %}
 {% block content %}
-<section class="narrow">
-  <h1>Question received</h1>
-  <p class="lead">The coordinator will research it. When it is answered, you will see it in the WhatsApp group and in the answers library.</p>
+<section class="studio-card narrow" style="margin-top:var(--s-7);">
+  <div class="card-top">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Submission confirmed</p>
+      <h1 style="margin:0;">Question <span class="serif-italic">received.</span></h1>
+    </div>
+    <span class="card-index" aria-hidden="true">&#10003;</span>
+  </div>
+  <p class="lead">The coordinator has received your question and will research it against Scripture. Once answered, you will see it in the WhatsApp group and in the answers library.</p>
   <div class="btns">
-    <a class="btn primary" href="{{ url_for('submit') }}">Ask another question</a>
-    <a class="btn" href="{{ url_for('archive') }}">Browse answers</a>
+    <a class="btn primary" href="{{ url_for('submit') }}">Ask another question <span class="arr" aria-hidden="true">&#8599;</span></a>
+    <a class="btn light" href="{{ url_for('archive') }}">Browse answers <span class="arr" aria-hidden="true">&#8599;</span></a>
   </div>
 </section>
 {% endblock %}"""
@@ -651,23 +804,39 @@ TEMPLATES["thanks.html"] = """{% extends "base.html" %}
 TEMPLATES["archive.html"] = """{% extends "base.html" %}
 {% block title %}Answers | Digging Deep{% endblock %}
 {% block content %}
-<h1>Answers</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Scriptural Archive</p>
+    <h1>Answers <span class="serif-italic">Library</span></h1>
+    <p class="lead">Questions researched and answered from Digging Deep Bible study sessions.</p>
+  </div>
+  <span class="session-pill"><strong>{{ items|length }}</strong> answered question{{ '' if items|length == 1 else 's' }}</span>
+</div>
+
 <form method="get" class="filters">
-  <input type="search" name="q" value="{{ f.q }}" placeholder="Search questions and answers" aria-label="Search">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Search questions, answers, or Scripture" aria-label="Search">
   {% if cats %}
   <select name="category" aria-label="Topic">
     <option value="">All topics</option>
     {% for c in cats %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>
   {% endif %}
-  <button class="btn" type="submit">Search</button>
+  <button class="btn primary" type="submit">Search <span class="arr" aria-hidden="true">&#8599;</span></button>
 </form>
+
 {% if not items %}
   <p class="empty">{% if f.q or f.category %}Nothing matches that search. Try fewer words or pick all topics.{% else %}No answers yet. Published answers will appear here.{% endif %}</p>
-{% endif %}
+{% else %}
+<div class="qa-list">
 {% for r in items %}
 <details class="qa">
-  <summary>{{ r.body }}{% if r.category %}<span class="tag">{{ r.category }}</span>{% endif %}</summary>
+  <summary>
+    <span class="qa-q-top">
+      <span class="qa-num">{{ '%02d' % loop.index }}</span>
+      {% if r.category %}<span class="tag">{{ r.category }}</span>{% endif %}
+    </span>
+    <span>{{ r.body }}</span>
+  </summary>
   <div class="answer">
     <p class="pre">{{ r.answer }}</p>
     {% if r.answer_extra %}<p class="pre">{{ r.answer_extra }}</p>{% endif %}
@@ -675,19 +844,27 @@ TEMPLATES["archive.html"] = """{% extends "base.html" %}
   </div>
 </details>
 {% endfor %}
+</div>
+{% endif %}
 {% endblock %}"""
 
 TEMPLATES["login.html"] = """{% extends "base.html" %}
 {% block title %}Log in | Digging Deep{% endblock %}
 {% block content %}
-<section class="narrow">
-  <h1>Coordinator log in</h1>
+<section class="studio-card narrow" style="margin-top:var(--s-7);">
+  <div class="card-top">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Coordinator Access</p>
+      <h1 style="margin:0;font-size:clamp(1.85rem,4vw,2.5rem);">Coordinator <span class="serif-italic">sign in</span></h1>
+    </div>
+    <span class="card-index" aria-hidden="true">00</span>
+  </div>
   {% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" class="stack">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <label for="pw">Password</label>
-    <input id="pw" type="password" name="password" required autofocus autocomplete="current-password">
-    <button class="btn primary" type="submit">Log in</button>
+    <input id="pw" type="password" name="password" required autofocus autocomplete="current-password" placeholder="Enter coordinator password">
+    <button class="btn primary" type="submit">Log in <span class="arr" aria-hidden="true">&#8599;</span></button>
   </form>
 </section>
 {% endblock %}"""
@@ -695,20 +872,29 @@ TEMPLATES["login.html"] = """{% extends "base.html" %}
 TEMPLATES["dashboard.html"] = """{% extends "base.html" %}
 {% block title %}Questions | Digging Deep{% endblock %}
 {% block content %}
-<h1>Questions</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Coordinator Workspace</p>
+    <h1>Questions <span class="serif-italic">Queue</span></h1>
+  </div>
+  <a class="btn" href="{{ url_for('export') }}">Export CSV <span class="arr" aria-hidden="true">&#8599;</span></a>
+</div>
+
 <div class="sharebox">
   <label for="link">Submission link to share after Bible study</label>
   <div class="copyrow">
     <input id="link" readonly value="{{ request.host_url }}">
-    <button class="btn" type="button" data-copy="#link">Copy link</button>
+    <button class="btn light" type="button" data-copy="#link">Copy link</button>
   </div>
 </div>
+
 <nav class="tabs" aria-label="Filter by status">
   <a href="{{ url_for('dashboard', q=f.q or None, session=f.session or None, category=f.category or None) }}" class="{{ 'on' if not f.status }}">All <span>{{ total }}</span></a>
   {% for s in statuses %}
   <a href="{{ url_for('dashboard', status=s, q=f.q or None, session=f.session or None, category=f.category or None) }}" class="{{ 'on' if f.status == s }}">{{ s }} <span>{{ counts.get(s, 0) }}</span></a>
   {% endfor %}
 </nav>
+
 <form method="get" class="filters">
   {% if f.status %}<input type="hidden" name="status" value="{{ f.status }}">{% endif %}
   <input type="search" name="q" value="{{ f.q }}" placeholder="Search questions" aria-label="Search">
@@ -720,8 +906,9 @@ TEMPLATES["dashboard.html"] = """{% extends "base.html" %}
     <option value="">All topics</option>
     {% for c in cats %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>
-  <button class="btn" type="submit">Filter</button>
+  <button class="btn primary" type="submit">Filter</button>
 </form>
+
 {% if rows %}
 <ul class="list">
   {% for r in rows %}
@@ -743,15 +930,14 @@ TEMPLATES["dashboard.html"] = """{% extends "base.html" %}
 {% else %}
 <p class="empty">{% if total %}No questions match these filters.{% else %}No questions yet. Share the submission link above with the group after Bible study.{% endif %}</p>
 {% endif %}
-<p class="hint"><a href="{{ url_for('export') }}">Download all questions as CSV</a></p>
 {% endblock %}"""
 
 TEMPLATES["question.html"] = """{% extends "base.html" %}
 {% block title %}Question {{ r.id }} | Digging Deep{% endblock %}
 {% block content %}
-<p><a class="back" href="{{ url_for('dashboard') }}">Back to questions</a></p>
+<p><a class="back" href="{{ url_for('dashboard') }}">&larr; Back to questions</a></p>
 <article class="card">
-  <p><span class="st st-{{ r.status|replace(' ', '-')|lower }}">{{ r.status }}</span></p>
+  <p style="margin:0;"><span class="st st-{{ r.status|replace(' ', '-')|lower }}">{{ r.status }}</span></p>
   <h1 class="q pre">{{ r.body }}</h1>
   <div class="facts">
     <div><span class="k">Question number</span> {{ r.id }}</div>
@@ -767,12 +953,19 @@ TEMPLATES["question.html"] = """{% extends "base.html" %}
   <h2>Similar questions</h2>
   <ul>
     {% for s in similar %}
-    <li><a href="{{ url_for('question', qid=s.id) }}">{{ s.body|truncate(110) }}</a> <span class="st st-{{ s.status|replace(' ', '-')|lower }}">{{ s.status }}</span> <span class="hint">number {{ s.id }}</span></li>
+    <li><a href="{{ url_for('question', qid=s.id) }}">{{ s.body|truncate(110) }}</a> <span class="st st-{{ s.status|replace(' ', '-')|lower }}">{{ s.status }}</span> <span class="hint">#{{ s.id }}</span></li>
     {% endfor %}
   </ul>
 </section>
 {% endif %}
-<form method="post" class="stack editor">
+<form method="post" class="stack studio-card editor">
+  <div class="card-top">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Research &amp; Response</p>
+      <h2 style="margin:0;">Prepare <span class="serif-italic">biblical answer</span></h2>
+    </div>
+    <span class="card-index" aria-hidden="true">#{{ r.id }}</span>
+  </div>
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   <div class="fields">
     <div>
@@ -787,7 +980,7 @@ TEMPLATES["question.html"] = """{% extends "base.html" %}
       <datalist id="cats">{% for c in cats %}<option value="{{ c }}">{% endfor %}</datalist>
     </div>
     <div>
-      <label for="dup">Same as question number <span class="opt">optional</span></label>
+      <label for="dup">Same as question # <span class="opt">optional</span></label>
       <input id="dup" name="duplicate_of" type="number" min="1" inputmode="numeric" value="{{ r.duplicate_of or '' }}">
     </div>
   </div>
@@ -798,23 +991,28 @@ TEMPLATES["question.html"] = """{% extends "base.html" %}
   <input id="arefs" name="answer_refs" maxlength="500" value="{{ r.answer_refs }}" placeholder="For example: John 3:16; Romans 5:8">
   <label for="extra">More explanation <span class="opt">optional</span></label>
   <textarea id="extra" name="answer_extra" rows="5">{{ r.answer_extra }}</textarea>
-  <label for="notes">Research notes</label>
+  <label for="notes">Research notes <span class="opt">private</span></label>
   <textarea id="notes" name="notes" rows="5" class="notes">{{ r.notes }}</textarea>
   <p class="hint">Research notes are private. They are never published or shown in the answers library.</p>
   <div class="btns">
-    <button class="btn primary" type="submit" name="action" value="save">Save</button>
+    <button class="btn primary" type="submit" name="action" value="save">Save changes</button>
     <button class="btn" type="submit" name="action" value="answered">Mark as answered</button>
-    <button class="btn" type="submit" name="action" value="published">Mark as published</button>
+    <button class="btn light" type="submit" name="action" value="published">Mark as published <span class="arr" aria-hidden="true">&#8599;</span></button>
   </div>
   <p class="hint">Every button saves your changes first.</p>
 </form>
 <section class="card wa">
-  <h2>WhatsApp message</h2>
+  <div class="card-top">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Group Broadcast</p>
+      <h2 style="margin:0;">WhatsApp <span class="serif-italic">message</span></h2>
+    </div>
+  </div>
   {% if wa %}
   <textarea id="wa" readonly rows="12">{{ wa }}</textarea>
   <div class="btns">
     <button type="button" class="btn primary" data-copy="#wa">Copy message</button>
-    <a class="btn" href="{{ wa_url }}" target="_blank" rel="noopener">Open in WhatsApp</a>
+    <a class="btn light" href="{{ wa_url }}" target="_blank" rel="noopener">Open in WhatsApp <span class="arr" aria-hidden="true">&#8599;</span></a>
   </div>
   <p class="hint">Built from the last saved version. The asker's name is never included.</p>
   {% else %}
@@ -830,15 +1028,22 @@ TEMPLATES["question.html"] = """{% extends "base.html" %}
 TEMPLATES["sessions.html"] = """{% extends "base.html" %}
 {% block title %}Sessions | Digging Deep{% endblock %}
 {% block content %}
-<h1>Sessions</h1>
-<p class="lead">New questions are filed under the current session. Add one each week.</p>
-<form method="post" class="stack">
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Study Series</p>
+    <h1>Study <span class="serif-italic">Sessions</span></h1>
+    <p class="lead">New questions are filed under the current session. Add one each week.</p>
+  </div>
+</div>
+
+<form method="post" class="stack studio-card">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   <input type="hidden" name="action" value="add">
-  <label for="title">Session name</label>
+  <label for="title" style="margin-top:0;">New session name</label>
   <input id="title" name="title" maxlength="80" required placeholder="For example: Week 14, Prayer">
-  <button class="btn primary" type="submit">Add session</button>
+  <button class="btn primary" type="submit">Add session &amp; make current <span class="arr" aria-hidden="true">&#8599;</span></button>
 </form>
+
 <ul class="list sess">
   {% for s in rows %}
   <li class="row">
