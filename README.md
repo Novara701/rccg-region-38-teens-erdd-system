@@ -27,8 +27,6 @@ notifications, and published Q&As land in a searchable public archive.
 
 - **Anonymous submissions** — teens can ask freely; no account required.
 - **Coordinator workflow** — questions come in, get researched, answered, and published.
-- **Telegram notifications** — new questions and answers are pushed to your chat(s);
-  `TELEGRAM_CHAT_ID` accepts a comma-separated list for multiple recipients.
 - **Searchable archive** — every published Q&A is full-text searchable.
 - **Two databases, one code path** — SQLite locally out of the box; set `DATABASE_URL`
   (e.g. a Neon Postgres connection string) and it switches automatically.
